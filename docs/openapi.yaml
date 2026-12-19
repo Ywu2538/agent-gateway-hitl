@@ -1,1 +1,21 @@
-# TODO: 编写 OpenAPI 3.1 契约
+openapi: 3.1.0
+info:
+  title: OpenClaw Mini Agent Gateway API
+  version: 1.0.0
+components:
+  securitySchemes:
+    SessionAuth:
+      type: http
+      scheme: bearer
+paths:
+  /api/health:
+    get: { summary: Liveness & DB readiness probe (200/503) }
+  /api/tools:
+    get: { summary: List registered MCP tools with L0/L1/L2 risk levels }
+  /api/tasks:
+    get: { summary: List tenant Agent tasks and checkpoints }
+    post: { summary: Start stateful Agent task (201, pauses on L1/L2 tools) }
+  /api/tasks/{id}/approve:
+    post: { summary: Approve pending checkpoint & resume execution (200/403/404/409) }
+  /api/tasks/{id}/reject:
+    post: { summary: Reject pending checkpoint & abort safely (200/403/404/409) }

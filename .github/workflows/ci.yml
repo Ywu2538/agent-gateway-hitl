@@ -1,0 +1,20 @@
+name: Agent Gateway CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Security Regression & Agent Eval Gate
+        run: |
+          node --test tests/sandbox-security.test.mjs
+          node eval/run-eval.mjs
+      - name: Verify Docker Multi-Stage Build
+        run: docker build -t agent-gateway-hitl:ci .

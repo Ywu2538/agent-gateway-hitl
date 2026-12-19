@@ -1,2 +1,13 @@
-# TODO: 配置 PostgreSQL 17 编排服务与健康检查
-services: {}
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: agent_gateway
+      POSTGRES_PASSWORD: dev
+    volumes:
+      - ./db/001_checkpoints.sql:/docker-entrypoint-initdb.d/001_checkpoints.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d agent_gateway"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

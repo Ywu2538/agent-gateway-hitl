@@ -1,4 +1,15 @@
-// TODO: 实现 checkHealth(queryFn) 真实执行 SELECT 1（成功 200 / 异常 503）
-export async function checkHealth() {
-  return { status: 501, body: { ok: false, error: 'not_implemented' } };
+export async function checkHealth(queryFn) {
+  try {
+    await queryFn('SELECT 1');
+    return {
+      status: 200,
+      body: {
+        ok: true,
+        sandboxReady: true,
+        mockLlm: process.env.MOCK_LLM !== 'false',
+      },
+    };
+  } catch {
+    return { status: 503, body: { ok: false, error: 'db_unavailable' } };
+  }
 }
