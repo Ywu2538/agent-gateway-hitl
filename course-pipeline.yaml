@@ -1,0 +1,52 @@
+schemaVersion: 1
+slug: agent-gateway-hitl
+title: 带工具调用与人工审批的个人 AI Agent 网关
+benchmark: 对标 OpenClaw (300k+★) · LangGraph
+repo: https://github.com/Ywu2538/agent-gateway-hitl
+mirrors:
+  gitee: https://gitee.com/wuyize2/agent-gateway-hitl
+ciWorkflow: course-check.yml
+branches:
+  starter: main
+  reference: solution
+modules:
+  - id: agent-prd
+    stage: planning
+    ciJob: check-01-prd
+    steps: 3
+  - id: ui-approval-design
+    stage: design
+    ciJob: check-02a-ui-design
+    steps: 3
+  - id: gateway-contract-design
+    stage: design
+    ciJob: check-02b-contract
+    steps: 3
+  - id: gateway-bootstrap
+    stage: infra
+    ciJob: check-03a-be-boot
+    steps: 3
+  - id: console-bootstrap
+    stage: infra
+    ciJob: check-03b-fe-boot-react
+    steps: 3
+  - id: mcp-sandbox-tools
+    stage: dev
+    ciJob: check-04a-sandbox-ts
+    steps: 3
+  - id: stateful-hitl-engine
+    stage: dev
+    ciJob: check-04b-hitl-ts
+    steps: 3
+  - id: approval-console-app
+    stage: dev
+    ciJob: check-04c-console-react
+    steps: 3
+  - id: sandbox-security-eval
+    stage: verify
+    ciJob: check-05-sec-eval
+    steps: 3
+  - id: gateway-docker-release
+    stage: release
+    ciJob: check-06-release
+    steps: 3

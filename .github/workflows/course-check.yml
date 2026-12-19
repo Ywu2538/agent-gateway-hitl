@@ -1,0 +1,123 @@
+name: SuperUnknown Course Pipeline Auto-Grader
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-integrity:
+    name: verify-integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify learner .su-verify token & anti-tamper manifest
+        run: |
+          if [ -f .su-verify ]; then
+            TOKEN=$(tr -d '[:space:]' < .su-verify)
+            echo "$TOKEN" | grep -Eq '^SU-[2-9A-HJ-NP-Z]{6}$' || (echo "Invalid .su-verify format" && exit 1)
+          fi
+          node checks/verify.mjs --check-integrity
+
+  check-01-prd:
+    name: check-01-prd
+    needs: [verify-integrity]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node checks/verify.mjs agent-prd
+
+  check-02a-ui-design:
+    name: check-02a-ui-design
+    needs: [verify-integrity]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node checks/verify.mjs ui-approval-design
+
+  check-02b-contract:
+    name: check-02b-contract
+    needs: [verify-integrity]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node checks/verify.mjs gateway-contract-design
+
+  check-03a-be-boot:
+    name: check-03a-be-boot
+    needs: [verify-integrity]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node checks/verify.mjs gateway-bootstrap
+
+  check-03b-fe-boot-react:
+    name: check-03b-fe-boot-react
+    needs: [verify-integrity]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node checks/verify.mjs console-bootstrap
+
+  check-04a-sandbox-ts:
+    name: check-04a-sandbox-ts
+    needs: [verify-integrity]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node checks/verify.mjs mcp-sandbox-tools
+
+  check-04b-hitl-ts:
+    name: check-04b-hitl-ts
+    needs: [verify-integrity]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node checks/verify.mjs stateful-hitl-engine
+
+  check-04c-console-react:
+    name: check-04c-console-react
+    needs: [verify-integrity]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node checks/verify.mjs approval-console-app
+
+  check-05-sec-eval:
+    name: check-05-sec-eval
+    needs: [verify-integrity]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node checks/verify.mjs sandbox-security-eval
+
+  check-06-release:
+    name: check-06-release
+    needs: [verify-integrity]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node checks/verify.mjs gateway-docker-release
